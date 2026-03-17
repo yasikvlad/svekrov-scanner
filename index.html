@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Свекровь-Сканер: Узнай Тип Своей Ене за 2 Минуты</title>
+<meta name="description" content="4 типа свекровей — 4 разные ловушки. Пока не знаешь тип — любая стратегия бьёт мимо. Пройди тест за 2 минуты.">
+<meta property="og:title" content="Свекровь-Сканер: Узнай Тип Своей Ене">
+<meta property="og:description" content="4 типа свекровей — 4 разные ловушки. Узнай свой тип за 2 минуты.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Nunito+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0F0F0D;
+  --surface: #161614;
+  --card: #1C1C1A;
+  --card-hover: #232320;
+  --accent: #C8AAFA;
+  --accent-dim: rgba(200, 170, 250, 0.07);
+  --accent-border: rgba(200, 170, 250, 0.12);
+  --accent-glow: rgba(200, 170, 250, 0.25);
+  --lavender: #B89EF2;
+  --text: #F5F3EE;
+  --muted: rgba(245, 243, 238, 0.42);
+  --white: #FFFFFF;
+  --border: rgba(255, 253, 245, 0.07);
+  --danger: #FF6B6B;
+  --warning: #FFD93D;
+  --success: #6BCB77;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito Sans', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.7;
+  font-size: 17px;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--lavender));
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1000;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+/* ===== QUIZ CONTAINER ===== */
+.quiz-wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 24px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* ===== SCREEN ===== */
+.screen {
+  display: none;
+  opacity: 0;
+  transform: translateY(20px);
+  padding: 40px 0;
+}
+.screen.active {
+  display: flex;
+  flex-direction: column;
+  animation: fadeSlideIn 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.screen.exiting {
+  animation: fadeSlideOut 0.25s ease-in forwards;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeSlideOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-16px); }
+}
+
+/* ===== TYPOGRAPHY ===== */
+h1, h2, h3 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.2;
+}
+
+/* ===== TAG ===== */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 100px;
+  margin-bottom: 20px;
+}
+.tag::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: blink 2.5s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+/* ===== CHAT BUBBLE ===== */
+.chat-bubble {
+  background: rgba(200, 170, 250, 0.06);
+  border: 1px solid var(--accent-border);
+  border-radius: 18px 18px 18px 4px;
+  padding: 14px 20px;
+  font-size: 0.92rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 28px;
+  max-width: 88%;
+  animation: bubbleIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  opacity: 0;
+}
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ===== QUESTION HEADER ===== */
+.q-header {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+  opacity: 0.7;
+}
+.q-counter {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+.q-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.25rem, 4vw, 1.55rem);
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 28px;
+  line-height: 1.35;
+}
+
+/* ===== OPTION CARDS ===== */
+.options { display: flex; flex-direction: column; gap: 12px; }
+.option-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.option-card:hover {
+  background: var(--card-hover);
+  border-color: var(--accent-border);
+  transform: translateY(-1px);
+}
+.option-card:active {
+  transform: scale(0.985);
+}
+.option-card.selected {
+  border-color: var(--accent);
+  background: rgba(200, 170, 250, 0.08);
+  box-shadow: 0 0 20px rgba(200, 170, 250, 0.12);
+}
+.option-emoji {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.option-text {
+  font-size: 0.92rem;
+  color: var(--text);
+  line-height: 1.55;
+}
+.option-card.selected .option-text { color: var(--white); }
+
+/* ===== BUTTONS ===== */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--accent);
+  color: #0A0808;
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 16px 36px;
+  border-radius: 100px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  width: 100%;
+  margin-top: 8px;
+  box-shadow: 0 0 24px rgba(200, 170, 250, 0.2);
+}
+.btn-primary::after {
+  content: '→';
+  font-size: 16px;
+  transition: transform 0.25s;
+}
+.btn-primary:hover {
+  background: #D8C4F8;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 48px rgba(200, 170, 250, 0.22);
+}
+.btn-primary:hover::after { transform: translateX(4px); }
+.btn-primary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--accent);
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 14px 32px;
+  border-radius: 100px;
+  border: 1px solid var(--accent-border);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  width: 100%;
+  margin-top: 10px;
+}
+.btn-secondary:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+}
+
+.btn-back {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 8px 0;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s;
+  font-family: 'Nunito Sans', sans-serif;
+}
+.btn-back:hover { color: var(--accent); }
+.btn-back::before { content: '←'; }
+
+/* ===== INSIGHT CARD ===== */
+.insight-card {
+  background: rgba(200, 170, 250, 0.06);
+  border: 1px solid var(--accent-border);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 24px 0;
+  line-height: 1.72;
+}
+.insight-card p {
+  color: var(--text);
+  font-size: 0.92rem;
+  margin-bottom: 12px;
+}
+.insight-card p:last-child { margin-bottom: 0; }
+.insight-card strong { color: var(--accent); }
+
+/* ===== RESULT SCREEN ===== */
+.result-icon {
+  font-size: 4.5rem;
+  margin-bottom: 16px;
+  animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  opacity: 0;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.result-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.result-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  font-weight: 900;
+  color: var(--white);
+  margin-bottom: 20px;
+  line-height: 1.15;
+}
+
+.result-desc {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.75;
+  margin-bottom: 32px;
+}
+
+.result-quote {
+  font-style: italic;
+  color: rgba(200, 170, 250, 0.6);
+  font-size: 0.95rem;
+  margin-bottom: 32px;
+  padding-left: 16px;
+  border-left: 2px solid var(--accent-border);
+  line-height: 1.65;
+}
+
+/* ===== PROFILE CARDS ===== */
+.profile-section {
+  margin-bottom: 28px;
+}
+.profile-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 14px;
+  opacity: 0.7;
+}
+.profile-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 0;
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.55;
+}
+.profile-item-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+  margin-top: 2px;
+}
+
+/* ===== STRATEGY STEPS ===== */
+.strategy-step {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.strategy-step:last-child { border-bottom: none; }
+.strategy-num {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.strategy-text {
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.strategy-text strong { color: var(--white); }
+
+/* ===== CTA SECTION ===== */
+.cta-section {
+  text-align: center;
+  margin-top: 16px;
+}
+.cta-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 32px 0;
+}
+.cta-note {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+/* ===== SHARE CARD ===== */
+.share-card {
+  background: linear-gradient(135deg, rgba(200, 170, 250, 0.1), rgba(184, 158, 242, 0.05));
+  border: 1px solid var(--accent-border);
+  border-radius: 20px;
+  padding: 32px 28px;
+  text-align: center;
+  margin: 24px 0;
+}
+.share-card-emoji { font-size: 2.5rem; margin-bottom: 12px; }
+.share-card-type {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+.share-card-sub {
+  font-size: 0.82rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* ===== PROCESSING ANIMATION ===== */
+.processing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 80px 0;
+}
+.processing-dots {
+  display: flex;
+  gap: 8px;
+}
+.processing-dot {
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: dotPulse 1.2s ease-in-out infinite;
+}
+.processing-dot:nth-child(2) { animation-delay: 0.2s; }
+.processing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dotPulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+.processing-text {
+  font-size: 0.92rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ===== SOCIAL PROOF ===== */
+.social-proof {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 24px;
+}
+.social-proof::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--success);
+  border-radius: 50%;
+  animation: blink 2s ease-in-out infinite;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 480px) {
+  .quiz-wrap { padding: 0 18px; }
+  .screen { padding: 28px 0; }
+  .option-card { padding: 14px 16px; }
+  .btn-primary { padding: 15px 28px; font-size: 13px; }
+}
+
+/* ===== STAGGER CHILDREN ===== */
+.stagger > * {
+  opacity: 0;
+  animation: fadeSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger > *:nth-child(2) { animation-delay: 0.1s; }
+.stagger > *:nth-child(3) { animation-delay: 0.15s; }
+.stagger > *:nth-child(4) { animation-delay: 0.2s; }
+.stagger > *:nth-child(5) { animation-delay: 0.25s; }
+.stagger > *:nth-child(6) { animation-delay: 0.3s; }
+.stagger > *:nth-child(7) { animation-delay: 0.35s; }
+.stagger > *:nth-child(8) { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="quiz-wrap">
+
+  <!-- ===== SCREEN 0: HOOK ===== -->
+  <div class="screen active" id="screen-0">
+    <div class="stagger">
+      <div class="tag">Тест за 2 минуты</div>
+      <div class="chat-bubble">Привет! Давай разберёмся, что на самом деле происходит между тобой и ене. Это важнее, чем кажется 💜</div>
+      <h1 style="font-family:'Playfair Display',serif; font-size:clamp(1.7rem,5vw,2.4rem); font-weight:900; color:var(--white); margin-bottom:12px; line-height:1.15;">
+        Свекровь-Сканер
+      </h1>
+      <p style="font-size:1.05rem; color:var(--accent); font-weight:600; margin-bottom:28px;">Узнай тип своей ене за 2 минуты</p>
+      <p style="color:var(--muted); font-size:0.95rem; line-height:1.72; margin-bottom:36px;">
+        <strong style="color:var(--white);">4 типа свекровей — 4 разные ловушки.</strong><br>
+        Пока не знаешь тип — любая стратегия бьёт мимо. 5 вопросов — и ты поймёшь, с чем на самом деле имеешь дело.
+      </p>
+      <button class="btn-primary" onclick="goTo(1)">Узнать тип моей ене</button>
+      <div class="social-proof">Уже прошли 2,847 женщин</div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 1: FRAMING ===== -->
+  <div class="screen" id="screen-1">
+    <div class="stagger">
+      <button class="btn-back" onclick="goTo(0)">Назад</button>
+      <div class="chat-bubble">Отвечай быстро — первое, что приходит в голову. Так точнее всего. Нет правильных и неправильных ответов ✨</div>
+      <h2 style="font-family:'Playfair Display',serif; font-size:clamp(1.4rem,4vw,1.8rem); color:var(--white); margin-bottom:16px;">Как это работает</h2>
+      <p style="color:var(--muted); font-size:0.92rem; line-height:1.72; margin-bottom:12px;">
+        Мы покажем тебе <strong style="color:var(--white);">5 ситуаций из жизни</strong>. Выбери, какая реакция ене тебе знакома.
+      </p>
+      <p style="color:var(--muted); font-size:0.92rem; line-height:1.72; margin-bottom:36px;">
+        В конце ты узнаешь <strong style="color:var(--accent);">точный тип своей ене</strong> — и почему именно с этим типом обычные советы не работают.
+      </p>
+      <button class="btn-primary" onclick="goTo(2)">Поехали</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 2: Q1 ===== -->
+  <div class="screen" id="screen-2">
+    <div class="stagger">
+      <button class="btn-back" onclick="goTo(1)">Назад</button>
+      <div class="q-header">Сканирование ене</div>
+      <div class="q-counter">Вопрос 1 из 5</div>
+      <div class="q-title">Свекровь приехала без предупреждения. Что обычно происходит?</div>
+      <div class="options" data-question="q1">
+        <div class="option-card" data-value="general" onclick="selectOption(this)">
+          <div class="option-emoji">🎖️</div>
+          <div class="option-text">Заходит и сразу проверяет порядок, открывает холодильник, комментирует: «Что это у тебя тут?»</div>
+        </div>
+        <div class="option-card" data-value="victim" onclick="selectOption(this)">
+          <div class="option-emoji">😢</div>
+          <div class="option-text">«Я соскучилась, решила заглянуть… вам же не сложно? Или я уже мешаю?» — с грустными глазами</div>
+        </div>
+        <div class="option-card" data-value="sniper" onclick="selectOption(this)">
+          <div class="option-emoji">🎯</div>
+          <div class="option-text">Улыбается, всё мило. А вечером муж говорит: «Мама сказала, у нас бардак и дети неухоженные»</div>
+        </div>
+        <div class="option-card" data-value="shadow" onclick="selectOption(this)">
+          <div class="option-emoji">👻</div>
+          <div class="option-text">Не приезжает сама, но муж вдруг говорит: «Мама хочет приехать, я уже сказал да»</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 3: Q2 ===== -->
+  <div class="screen" id="screen-3">
+    <div class="stagger">
+      <button class="btn-back" onclick="goTo(2)">Назад</button>
+      <div class="q-header">Анализ паттерна критики</div>
+      <div class="q-counter">Вопрос 2 из 5</div>
+      <div class="q-title">Ты приготовила ужин по-своему. Как реагирует ене?</div>
+      <div class="options" data-question="q2">
+        <div class="option-card" data-value="general" onclick="selectOption(this)">
+          <div class="option-emoji">🎖️</div>
+          <div class="option-text">«В моём доме бешбармак готовят не так. Дай, я покажу, как правильно» — и берёт нож из рук</div>
+        </div>
+        <div class="option-card" data-value="victim" onclick="selectOption(this)">
+          <div class="option-emoji">😢</div>
+          <div class="option-text">«Ну ладно, ешьте так… Я просто хотела как лучше. Наверное, моё мнение уже никому не нужно…»</div>
+        </div>
+        <div class="option-card" data-value="sniper" onclick="selectOption(this)">
+          <div class="option-emoji">🎯</div>
+          <div class="option-text">Ест молча, а потом ты слышишь от родственников на тое: «Айгерим-апа сказала, что у тебя невкусно»</div>
+        </div>
+        <div class="option-card" data-value="shadow" onclick="selectOption(this)">
+          <div class="option-emoji">👻</div>
+          <div class="option-text">Ничего не говорит тебе. Но на следующий день муж приносит рецепт «от мамы» и говорит готовить по нему</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 4: Q3 ===== -->
+  <div class="screen" id="screen-4">
+    <div class="stagger">
+      <button class="btn-back" onclick="goTo(3)">Назад</button>
+      <div class="q-header">Оценка стиля контроля</div>
+      <div class="q-counter">Вопрос 3 из 5</div>
+      <div class="q-title">Ты хочешь поехать в отпуск со своей семьёй. Как реагирует ене?</div>
+      <div class="options" data-question="q3">
+        <div class="option-card" data-value="general" onclick="selectOption(this)">
+          <div class="option-emoji">🎖️</div>
+          <div class="option-text">«Какой отпуск? Сначала ко мне приедете. Ты вообще забыла, кто старший в этой семье?»</div>
+        </div>
+        <div class="option-card" data-value="victim" onclick="selectOption(this)">
+          <div class="option-emoji">😢</div>
+          <div class="option-text">«Конечно, езжайте… Я тут одна побуду. Ничего, мне не привыкать быть одинокой…» — и тяжёлый вздох</div>
+        </div>
+        <div class="option-card" data-value="sniper" onclick="selectOption(this)">
+          <div class="option-emoji">🎯</div>
+          <div class="option-text">Ничего не говорит тебе. Но на ближайшем тое кто-то из абысын спрашивает: «А правда, что вы маму одну бросили?»</div>
+        </div>
+        <div class="option-card" data-value="shadow" onclick="selectOption(this)">
+          <div class="option-emoji">👻</div>
+          <div class="option-text">Муж сам отменяет: «Мама расстроится. Давай лучше к ней поедем. Зачем нам проблемы?»</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 5: INSIGHT ===== -->
+  <div class="screen" id="screen-5">
+    <div class="stagger">
+      <button class="btn-back" onclick="goTo(4)">Назад</button>
+      <div class="chat-bubble">Ты молодец, что отвечаешь честно. Это уже первый шаг 💜</div>
+      <div class="insight-card">
+        <p><strong>87% женщин</strong> не осознают тип поведения своей ене — и годами используют стратегии, которые работают с другим типом.</p>
+        <p>Это как лечить аллергию таблетками от давления. Вроде пьёшь лекарство — но легче не становится.</p>
+        <p>Ты уже на полпути к ответу. Осталось 2 вопроса — и картина станет ясной.</p>
+      </div>
+      <button class="btn-primary" onclick="goTo(6)">Продолжить</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 6: Q4 ===== -->
+  <div class="screen" id="screen-6">
+    <div class="stagger">
+      <button class="btn-back" onclick="goTo(5)">Назад</button>
+      <div class="q-header">Глубокий анализ</div>
+      <div class="q-counter">Вопрос 4 из 5</div>
+      <div class="q-title">Что ты чувствуешь, когда видишь имя свекрови на экране телефона?</div>
+      <div class="options" data-question="q4">
+        <div class="option-card" data-value="general" onclick="selectOption(this)">
+          <div class="option-emoji">😰</div>
+          <div class="option-text">Спазм в животе. Сердце ускоряется. «Что я опять не так сделала?»</div>
+        </div>
+        <div class="option-card" data-value="victim" onclick="selectOption(this)">
+          <div class="option-emoji">😔</div>
+          <div class="option-text">Чувство вины. «Надо ответить, а то обидится и потом три дня будет страдать…»</div>
+        </div>
+        <div class="option-card" data-value="sniper" onclick="selectOption(this)">
+          <div class="option-emoji">😤</div>
+          <div class="option-text">Раздражение и напряжение. «Опять что-нибудь — но не в лоб, а через намёк…»</div>
+        </div>
+        <div class="option-card" data-value="shadow" onclick="selectOption(this)">
+          <div class="option-emoji">😶</div>
+          <div class="option-text">Она мне не звонит. Она звонит мужу. А я потом узнаю «решения» постфактум</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 7: Q5 ===== -->
+  <div class="screen" id="screen-7">
+    <div class="stagger">
+      <button class="btn-back" onclick="goTo(6)">Назад</button>
+      <div class="q-header">Финальная калибровка</div>
+      <div class="q-counter">Вопрос 5 из 5</div>
+      <div class="q-title">Как обычно заканчивается конфликт с ене?</div>
+      <div class="options" data-question="q5">
+        <div class="option-card" data-value="general" onclick="selectOption(this)">
+          <div class="option-emoji">🎖️</div>
+          <div class="option-text">Она ставит ультиматум. Ты уступаешь. Внутри — злость и бессилие. Как будто тебя раздавили</div>
+        </div>
+        <div class="option-card" data-value="victim" onclick="selectOption(this)">
+          <div class="option-emoji">😢</div>
+          <div class="option-text">Она плачет или замолкает. Ты чувствуешь себя монстром и бежишь извиняться, хотя ни в чём не виновата</div>
+        </div>
+        <div class="option-card" data-value="sniper" onclick="selectOption(this)">
+          <div class="option-emoji">🎯</div>
+          <div class="option-text">Вроде ничего не было. Но на следующем тое ты чувствуешь, что все смотрят на тебя «не так»</div>
+        </div>
+        <div class="option-card" data-value="shadow" onclick="selectOption(this)">
+          <div class="option-emoji">👻</div>
+          <div class="option-text">Конфликта как будто и нет. Но муж вдруг стал холодным и отстранённым — и ты знаешь, откуда ветер дует</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 8: PROCESSING ===== -->
+  <div class="screen" id="screen-8">
+    <div class="processing">
+      <div class="processing-dots">
+        <div class="processing-dot"></div>
+        <div class="processing-dot"></div>
+        <div class="processing-dot"></div>
+      </div>
+      <div class="processing-text" id="processingText">Анализируем паттерны поведения ене...</div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 9: RESULT REVEAL ===== -->
+  <div class="screen" id="screen-9">
+    <div class="stagger" id="resultReveal">
+      <!-- Filled dynamically -->
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 10: PROFILE ===== -->
+  <div class="screen" id="screen-10">
+    <div class="stagger" id="resultProfile">
+      <!-- Filled dynamically -->
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 11: STRATEGY ===== -->
+  <div class="screen" id="screen-11">
+    <div class="stagger" id="resultStrategy">
+      <!-- Filled dynamically -->
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 12: CTA ===== -->
+  <div class="screen" id="screen-12">
+    <div class="stagger" id="resultCta">
+      <!-- Filled dynamically -->
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== QUIZ STATE =====
+const state = {
+  current: 0,
+  answers: {},
+  scores: { general: 0, victim: 0, sniper: 0, shadow: 0 }
+};
+
+// Total screens for progress
+const TOTAL_SCREENS = 13;
+const QUESTION_SCREENS = [2, 3, 4, 6, 7]; // screens with questions
+
+// ===== ARCHETYPES DATA =====
+const archetypes = {
+  general: {
+    emoji: '🎖️',
+    name: 'Ене-Генерал',
+    subtitle: 'Открытый контроль и прямые приказы',
+    phrase: '«В моём доме — мои правила. Ты ещё молодая, послушай старших»',
+    desc: 'Твоя ене действует открыто и прямолинейно. Она привыкла командовать, проверять, контролировать каждый шаг. Для неё авторитет — не просьба, а данность. Она искренне верит, что знает лучше — и не стесняется это демонстрировать.',
+    strengths: [
+      { icon: '✅', text: 'С ней хотя бы всё понятно — она говорит в лоб, не надо гадать' },
+      { icon: '✅', text: 'Её контроль предсказуем — ты знаешь, чего ожидать' },
+      { icon: '✅', text: 'Она способна уважать того, кто умеет дать отпор (но ты пока не знаешь как)' }
+    ],
+    risks: [
+      { icon: '⚠️', text: 'Ты привыкаешь подчиняться — и теряешь способность принимать решения' },
+      { icon: '⚠️', text: 'Панические атаки и спазмы перед визитами — тело кричит за тебя' },
+      { icon: '⚠️', text: 'Дети видят маму, которая «замирает» — и копируют модель жертвы' }
+    ],
+    superpower: 'Предсказуемость — ты точно знаешь, откуда прилетит',
+    trap: 'Ты начинаешь верить, что она ИМЕЕТ ПРАВО тобой командовать',
+    steps: [
+      { title: '«Протокол спокойной трубки»', text: 'Конкретные фразы, которые позволяют ответить на приказ без конфликта, но с достоинством. Не «нет», а «Апа, рахмет, мы с Ержаном решили так»' },
+      { title: '«Техника культурного моста»', text: 'Как говорить «нет» Генералу так, чтобы она даже не поняла, что ты отказала — но результат был твоим' },
+      { title: '«Перезагрузка через тело»', text: 'Как снять спазм и панику за 90 секунд прямо перед визитом — через техники КПТ, которые работают в ванной, пока ене на кухне' }
+    ],
+    cta_text: 'Генерал уважает только силу. Но силу можно проявлять тихо, с достоинством и без войны. Именно этому учит программа «Келін: Код Независимости» — за 30 дней ты научишься давать отпор без скандала.'
+  },
+  victim: {
+    emoji: '😢',
+    name: 'Ене-Жертва',
+    subtitle: 'Манипуляция через чувство вины',
+    phrase: '«Я же добра желаю… Наверное, я уже никому не нужна… Делайте как хотите»',
+    desc: 'Твоя ене не кричит и не приказывает. Она делает хуже — она страдает. Тяжёлые вздохи, грустные глаза, фразы «ну ладно, я потерплю». И ты каждый раз чувствуешь себя монстром — хотя ни в чём не виновата.',
+    strengths: [
+      { icon: '✅', text: 'Она не агрессивна — конфликты редко выходят «наружу»' },
+      { icon: '✅', text: 'Ей действительно не всё равно — просто она не умеет иначе' },
+      { icon: '✅', text: 'С ней можно выстроить контакт, если ты перестанешь чувствовать вину' }
+    ],
+    risks: [
+      { icon: '⚠️', text: 'Ты живёшь в постоянном чувстве вины — даже когда объективно всё делаешь правильно' },
+      { icon: '⚠️', text: 'Ты перестаёшь отличать свои чувства от навязанных — «а может, я правда плохая?»' },
+      { icon: '⚠️', text: 'Ты начинаешь извиняться за то, что имеешь право делать — и это разъедает самооценку' }
+    ],
+    superpower: 'Она не идёт на открытый конфликт — значит, ей важны отношения',
+    trap: 'Ты начинаешь верить, что ТВОИ потребности причиняют ей страдания',
+    steps: [
+      { title: '«Дефибриллятор вины»', text: 'Техника КПТ, которая за 3 минуты отделяет реальную вину от навязанной. «Я виновата» превращается в «мне навязали это чувство»' },
+      { title: '«Переводчик с ене-языка»', text: 'Что на самом деле стоит за фразами «я же добра желаю», «мне ничего не надо». 15 скрытых манипуляций — и конкретный ответ на каждую' },
+      { title: '«Щит без войны»', text: 'Как поставить границу Жертве так, чтобы она не включила режим «я умираю». Мягко, с уважением, но твёрдо — через казахский «культурный мост»' }
+    ],
+    cta_text: 'Жертва держит тебя через вину — самое тяжёлое оружие. Снять его можно только с помощью конкретных техник. Программа «Келін: Код Независимости» даёт эти техники — от психолога, которая сама была келін.'
+  },
+  sniper: {
+    emoji: '🎯',
+    name: 'Ене-Снайпер',
+    subtitle: 'Косвенные удары и скрытая критика',
+    phrase: '«Я ничего такого не говорила… Тебе показалось. Ты слишком чувствительная»',
+    desc: 'Твоя ене никогда не скажет в лоб. Она улыбается, обнимает, говорит «всё хорошо». А потом ты узнаёшь от родственников, абысын или на тое — что она «переживает» за твоих детей, «жалеет» сына, что «досталась такая келін». И самое мучительное — ты не можешь предъявить, потому что формально она ничего не сказала.',
+    strengths: [
+      { icon: '✅', text: 'На поверхности — мир и тишина. Скандалов нет' },
+      { icon: '✅', text: 'Она умеет держать лицо — и ты тоже этому научишься' },
+      { icon: '✅', text: 'Её косвенность — признак того, что она боится открытого конфликта' }
+    ],
+    risks: [
+      { icon: '⚠️', text: 'Ты начинаешь сомневаться в себе: «Может, мне правда показалось?» — это газлайтинг' },
+      { icon: '⚠️', text: 'Тревога нарастает, потому что ты не знаешь, откуда прилетит следующий удар' },
+      { icon: '⚠️', text: 'Тои, семейные чаты и встречи с родственниками превращаются в минное поле' }
+    ],
+    superpower: 'Она боится прямого конфликта — это её слабое место',
+    trap: 'Ты начинаешь думать, что ПРОБЛЕМА В ТЕБЕ — «я слишком чувствительная»',
+    steps: [
+      { title: '«Детектор снайпера»', text: 'Как распознать косвенную атаку в реальном времени — и не дать ей приземлиться. Техника «мягкого зеркала»: возвращаешь намёк обратно, не вступая в конфликт' },
+      { title: '«Протокол тоя»', text: 'Пошаговый план: как пережить семейный той без тревоги. Что говорить, если сравнивают. Как реагировать на «случайные» комментарии абысын' },
+      { title: '«Чистка семейного чата»', text: 'Как отвечать на провокации в семейном WhatsApp/Telegram за 30 секунд, не теряя лицо и не включаясь в игру' }
+    ],
+    cta_text: 'Снайпер бьёт из засады — и ты не можешь защититься от того, что «не было сказано». Тебе нужны конкретные техники распознавания и ответа. Программа «Келін: Код Независимости» даёт их — за 30 дней.'
+  },
+  shadow: {
+    emoji: '👻',
+    name: 'Ене-Тень',
+    subtitle: 'Контроль через мужа и невидимая власть',
+    phrase: '«Балам, скажи ей…» — и муж приходит с «решением», которое ты не принимала',
+    desc: 'Твоя ене почти не общается с тобой напрямую. Она не кричит, не плачет, не критикует в лицо. Но ты постоянно чувствуешь её присутствие — через мужа. Он вдруг принимает решения, которые подозрительно совпадают с её мнением. Ты живёшь с призраком, который управляет твоей семьёй из тени.',
+    strengths: [
+      { icon: '✅', text: 'Прямых конфликтов с ней нет — формально отношения «нормальные»' },
+      { icon: '✅', text: 'Она не публично тебя критикует — на тоях всё выглядит мирно' },
+      { icon: '✅', text: 'Ключ к изменениям — работа с мужем, а это в твоих руках' }
+    ],
+    risks: [
+      { icon: '⚠️', text: 'Муж становится «передатчиком» — и ты начинаешь злиться на него вместо неё' },
+      { icon: '⚠️', text: 'Ты чувствуешь себя третьей лишней в собственном браке' },
+      { icon: '⚠️', text: 'Решения в ТВОЕЙ семье принимает человек, который в ней не живёт' }
+    ],
+    superpower: 'Она зависит от мужа как посредника — без него её влияние = ноль',
+    trap: 'Ты начинаешь воевать с МУЖЕМ вместо того, чтобы увидеть СИСТЕМУ',
+    steps: [
+      { title: '«Сценарий разговора с мужем»', text: 'Дословный скрипт: как начать разговор о влиянии его мамы так, чтобы он не встал в защиту. 3 варианта под разные типы мужей' },
+      { title: '«Реинжиниринг семейного контракта»', text: 'Как перестроить систему принятия решений в семье — чтобы решения принимали ВЫ ВДВОЁМ, а не он после звонка маме' },
+      { title: '«Прямой канал с ене»', text: 'Как построить собственные отношения с ене без мужа-посредника — чтобы она начала видеть в тебе взрослого человека, а не «девочку» сына' }
+    ],
+    cta_text: 'Тень — самый коварный тип. Ты даже не можешь предъявить — потому что формально она «ничего не делает». Разобраться в этой невидимой системе поможет программа «Келін: Код Независимости».'
+  }
+};
+
+// ===== NAVIGATION =====
+function goTo(screenIndex) {
+  const currentScreen = document.querySelector('.screen.active');
+  if (currentScreen) {
+    currentScreen.classList.add('exiting');
+    currentScreen.classList.remove('active');
+    setTimeout(() => {
+      currentScreen.classList.remove('exiting');
+      currentScreen.style.display = 'none';
+    }, 250);
+  }
+
+  setTimeout(() => {
+    state.current = screenIndex;
+    const nextScreen = document.getElementById('screen-' + screenIndex);
+    nextScreen.style.display = 'flex';
+    // Force reflow
+    nextScreen.offsetHeight;
+    nextScreen.classList.add('active');
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    // Auto-save
+    try {
+      localStorage.setItem('quiz-state', JSON.stringify(state));
+    } catch(e) {}
+
+    // If processing screen, start processing
+    if (screenIndex === 8) {
+      startProcessing();
+    }
+  }, 280);
+}
+
+function updateProgress() {
+  const pct = (state.current / (TOTAL_SCREENS - 1)) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ===== OPTION SELECTION =====
+function selectOption(el) {
+  const container = el.closest('.options');
+  const question = container.dataset.question;
+  const value = el.dataset.value;
+
+  // Remove previous selection
+  container.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+
+  // Save answer
+  state.answers[question] = value;
+
+  // Auto-advance after short delay
+  setTimeout(() => {
+    const currentScreenIndex = state.current;
+    // Map question screens to next screens
+    const nextMap = { 2: 3, 3: 4, 4: 5, 6: 7, 7: 8 };
+    if (nextMap[currentScreenIndex] !== undefined) {
+      goTo(nextMap[currentScreenIndex]);
+    }
+  }, 400);
+}
+
+// ===== PROCESSING =====
+function startProcessing() {
+  const texts = [
+    'Анализируем паттерны поведения ене...',
+    'Сопоставляем с базой типологий...',
+    'Определяем основной тип...',
+    'Готовим персональный отчёт...'
+  ];
+
+  let i = 0;
+  const textEl = document.getElementById('processingText');
+  const interval = setInterval(() => {
+    i++;
+    if (i < texts.length) {
+      textEl.textContent = texts[i];
+    }
+  }, 700);
+
+  setTimeout(() => {
+    clearInterval(interval);
+    calculateResult();
+    goTo(9);
+  }, 2800);
+}
+
+// ===== CALCULATE RESULT =====
+function calculateResult() {
+  // Reset scores
+  state.scores = { general: 0, victim: 0, sniper: 0, shadow: 0 };
+
+  // Count answers
+  Object.values(state.answers).forEach(val => {
+    if (state.scores[val] !== undefined) {
+      state.scores[val] += 3;
+    }
+  });
+
+  // Find winner
+  let maxScore = 0;
+  let winner = 'general';
+  for (const [type, score] of Object.entries(state.scores)) {
+    if (score > maxScore) {
+      maxScore = score;
+      winner = type;
+    }
+  }
+
+  // Check for mixed type
+  const sortedScores = Object.entries(state.scores).sort((a, b) => b[1] - a[1]);
+  const hasMixed = sortedScores[0][1] === sortedScores[1][1];
+
+  state.result = winner;
+  state.hasMixed = hasMixed;
+  if (hasMixed) {
+    state.secondType = sortedScores[1][0];
+  }
+
+  // Render results
+  renderResultScreens(winner);
+}
+
+// ===== RENDER RESULTS =====
+function renderResultScreens(type) {
+  const a = archetypes[type];
+
+  // Screen 9: Reveal
+  document.getElementById('resultReveal').innerHTML = `
+    <div class="result-icon">${a.emoji}</div>
+    <div class="result-label">Результат сканирования</div>
+    <h1 class="result-title">Твоя ене — ${a.name}</h1>
+    <p style="color:var(--accent); font-size:0.95rem; font-weight:600; margin-bottom:20px;">${a.subtitle}</p>
+    <div class="result-quote">${a.phrase}</div>
+    <p class="result-desc">${a.desc}</p>
+    ${state.hasMixed ? `
+      <div class="insight-card" style="margin-bottom:28px;">
+        <p>У твоей ене также есть черты типа <strong>${archetypes[state.secondType].name} ${archetypes[state.secondType].emoji}</strong> — это значит, она может переключаться между стилями в зависимости от ситуации.</p>
+      </div>
+    ` : ''}
+    <button class="btn-primary" onclick="goTo(10)">Посмотреть профиль</button>
+  `;
+
+  // Screen 10: Profile
+  document.getElementById('resultProfile').innerHTML = `
+    <button class="btn-back" onclick="goTo(9)">Назад</button>
+    <div class="tag">Профиль ене</div>
+    <h2 style="font-family:'Playfair Display',serif; font-size:clamp(1.3rem,4vw,1.7rem); color:var(--white); margin-bottom:28px;">${a.emoji} ${a.name}</h2>
+
+    <div class="profile-section">
+      <div class="profile-section-title">Сильные стороны ситуации</div>
+      ${a.strengths.map(s => `
+        <div class="profile-item">
+          <div class="profile-item-icon">${s.icon}</div>
+          <div>${s.text}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="profile-section">
+      <div class="profile-section-title">Зоны риска</div>
+      ${a.risks.map(r => `
+        <div class="profile-item">
+          <div class="profile-item-icon">${r.icon}</div>
+          <div>${r.text}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="insight-card">
+      <p>💪 <strong>Твоя суперсила:</strong> ${a.superpower}</p>
+      <p>🪤 <strong>Твоя ловушка:</strong> ${a.trap}</p>
+    </div>
+
+    <button class="btn-primary" onclick="goTo(11)">Получить стратегию</button>
+  `;
+
+  // Screen 11: Strategy
+  document.getElementById('resultStrategy').innerHTML = `
+    <button class="btn-back" onclick="goTo(10)">Назад</button>
+    <div class="tag">Персональная стратегия</div>
+    <h2 style="font-family:'Playfair Display',serif; font-size:clamp(1.3rem,4vw,1.7rem); color:var(--white); margin-bottom:8px;">3 шага для работы с ${a.name}</h2>
+    <p style="color:var(--muted); font-size:0.88rem; margin-bottom:28px;">Что делать конкретно — именно с твоим типом ене</p>
+
+    ${a.steps.map((s, i) => `
+      <div class="strategy-step">
+        <div class="strategy-num">${i + 1}</div>
+        <div class="strategy-text">
+          <strong>${s.title}</strong><br>
+          ${s.text}
+        </div>
+      </div>
+    `).join('')}
+
+    <div style="margin-top:28px;">
+      <button class="btn-primary" onclick="goTo(12)">Узнать решение для моего типа</button>
+    </div>
+  `;
+
+  // Screen 12: CTA
+  document.getElementById('resultCta').innerHTML = `
+    <button class="btn-back" onclick="goTo(11)">Назад</button>
+
+    <div class="share-card">
+      <div class="share-card-emoji">${a.emoji}</div>
+      <div class="share-card-type">${a.name}</div>
+      <div class="share-card-sub">Свекровь-Сканер</div>
+    </div>
+
+    <p style="color:var(--muted); font-size:0.92rem; line-height:1.72; margin-bottom:28px;">
+      ${a.cta_text}
+    </p>
+
+    <div class="insight-card" style="margin-bottom:28px;">
+      <p><strong>Программа «Келін: Код Независимости»</strong></p>
+      <p>30 дней · Конкретные фразы и скрипты · Полная анонимность · Гарантия результата</p>
+      <p>От психолога, которая <strong>сама была келін</strong></p>
+    </div>
+
+    <div class="cta-section">
+      <a href="https://kelin-kod.com" target="_blank" class="btn-primary" style="display:flex; text-decoration:none;">Узнать подробнее о программе</a>
+      <a href="https://t.me/olesya_psycholog" target="_blank" class="btn-secondary" style="text-decoration:none;">
+        💬 Написать Олесе лично в Telegram
+      </a>
+      <p class="cta-note">Осталось 9 мест в текущем потоке · Полная анонимность · Гарантия возврата 10 дней</p>
+    </div>
+
+    <div class="cta-divider"></div>
+
+    <p style="text-align:center; color:var(--muted); font-size:0.85rem; margin-bottom:12px;">Отправь результат подруге — ей тоже будет полезно 💜</p>
+    <button class="btn-secondary" onclick="shareResult()" style="margin-top:0;">
+      📤 Поделиться результатом
+    </button>
+  `;
+}
+
+// ===== SHARE =====
+function shareResult() {
+  const a = archetypes[state.result];
+  const text = `${a.emoji} Мой результат: ${a.name}!\n\nУзнай тип своей ене за 2 минуты — Свекровь-Сканер:`;
+  const url = window.location.href;
+
+  if (navigator.share) {
+    navigator.share({ title: 'Свекровь-Сканер', text: text, url: url }).catch(() => {});
+  } else {
+    // Fallback: copy to clipboard
+    const fullText = text + '\n' + url;
+    navigator.clipboard.writeText(fullText).then(() => {
+      const btn = event.target;
+      const original = btn.innerHTML;
+      btn.innerHTML = '✅ Ссылка скопирована!';
+      setTimeout(() => { btn.innerHTML = original; }, 2000);
+    }).catch(() => {});
+  }
+}
+
+// ===== RESTORE STATE =====
+(function restoreState() {
+  try {
+    const saved = localStorage.getItem('quiz-state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Only restore if not on result screens (let them restart)
+      if (parsed.current < 8) {
+        Object.assign(state, parsed);
+        // Restore selected options
+        for (const [q, val] of Object.entries(state.answers)) {
+          const container = document.querySelector(`[data-question="${q}"]`);
+          if (container) {
+            const card = container.querySelector(`[data-value="${val}"]`);
+            if (card) card.classList.add('selected');
+          }
+        }
+        if (state.current > 0) {
+          // Show the saved screen
+          document.querySelector('.screen.active')?.classList.remove('active');
+          const screen = document.getElementById('screen-' + state.current);
+          if (screen) {
+            screen.style.display = 'flex';
+            screen.classList.add('active');
+          }
+          updateProgress();
+        }
+      }
+    }
+  } catch(e) {}
+})();
+</script>
+
+</body>
+</html>
